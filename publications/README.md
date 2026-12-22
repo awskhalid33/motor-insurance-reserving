@@ -1,10 +1,12 @@
 # US motor insurance reserving
 
+Independent student study using public Schedule P data. Not affiliated with, commissioned by or reviewed by Hastings Mutual. The reserving committee is hypothetical.
+
 [Committee paper](committee.pdf) · [Technical review](technical.pdf) · [Decision record](technical.pdf#page=10)
 
 ## Reading the estimates
 
-Use $27.17m as the Hastings Mutual benchmark for remaining payments through development age ten on accident years 1989–97. The posted amount covers a different measurement basis. This review does not recommend a release.
+After observing subsequent payments, I selected $27.17m as the Hastings Mutual benchmark for remaining payments through development age ten on accident years 1989–97. The posted amount covers a different measurement basis. This review does not recommend a release.
 
 The original test compared paid Chain Ladder and Bornhuetter-Ferguson at Hastings. The retrospective panel favours a trial of reported development. Its 25.64% reduction in total absolute error covers all nine immature years across 63 insurers. The 25.32% advantage of paid CL over original BF refers only to the two youngest years. The denominators and comparisons differ.
 

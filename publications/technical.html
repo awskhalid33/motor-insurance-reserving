@@ -8,6 +8,7 @@ h1,h2{font:normal 2.23em/1.08 Georgia,serif;margin:.58em 0 .36em}
 h2{font-size:1.52em}
 h3{border-top:2px solid #843349;padding-top:8px;font-size:1em;margin:1em 0 .36em}
 p{margin:.65em 0}
+.notice{font-size:.92em;color:#644055;font-weight:600}
 div{font:normal 1.18em/1.35 Georgia,serif;background:#eef6f4;border-left:4px solid #11685f;padding:11px 14px}
 table{border-collapse:collapse;width:100%;font-size:.94em}
 td,th{text-align:right;border-bottom:1px solid #c4ced1;padding:5px 3px}
@@ -15,9 +16,9 @@ td:first-child,th:first-child{text-align:left}
 svg{width:100%;display:block;height:auto;fill:#213544}
 small,aside{color:#4a606b;font-size:.86em;display:block;margin-top:7px}
 footer{margin-top:14px;border-top:1px solid #acbdc1;padding-top:9px;border-bottom:0}
-@media print{body{background:white;font-size:10.45pt;line-height:1.4}section{margin:0;padding:0}section+section{break-before:page}}
+@media print{body{background:white;font-size:10.45pt;line-height:1.4}section{margin:0;padding:0}section:first-child{line-height:1.32}section:first-child p{margin:.48em 0}section:first-child h2{margin-top:.4em}section+section{break-before:page}}
 </style><body><section><header><b>Motor reserving</b><span>US private passenger auto liability and medical cover</span></header>
-<h1>How much remained to be paid?</h1>
+<h1>How much remained to be paid?</h1><p class="notice">Independent student study using public Schedule P data. Not affiliated with, commissioned by or reviewed by Hastings Mutual. The reserving committee is hypothetical.</p>
 <div>At the end of 1997, paid Chain Ladder projected $23.03m for Hastings Mutual’s two youngest accident years. Payments through development age ten totalled $18.86m. Bornhuetter-Ferguson projected $27.93m.</div>
 <h3>Remaining payments for accident years 1996 and 1997 &nbsp; · &nbsp; USD millions</h3>
 <svg font-family="Arial, Helvetica, sans-serif" font-size="13" role="img" aria-label="Amounts in USD millions" viewBox="0 0 640 96" xmlns="http://www.w3.org/2000/svg"><text font-family="Arial, Helvetica, sans-serif" font-size="13" x="0" y="21">Observed</text><rect x="189" y="6" height="19" width="238.93" fill="#345571"/><text font-family="Arial, Helvetica, sans-serif" font-size="13" x="633" y="21" text-anchor="end">18.86</text><text font-family="Arial, Helvetica, sans-serif" font-size="13" x="0" y="53">Chain Ladder</text><rect x="189" y="38" height="19" width="291.66" fill="#11685f"/><text font-family="Arial, Helvetica, sans-serif" font-size="13" x="633" y="53" text-anchor="end">23.03</text><text font-family="Arial, Helvetica, sans-serif" font-size="13" x="0" y="85">Bornhuetter-Ferguson</text><rect x="189" y="70" height="19" width="353.84" fill="#86344b"/><text font-family="Arial, Helvetica, sans-serif" font-size="13" x="633" y="85" text-anchor="end">27.93</text></svg>
@@ -29,7 +30,7 @@ footer{margin-top:14px;border-top:1px solid #acbdc1;padding-top:9px;border-botto
 <h2>How much did the history matter?</h2>
 <p>Using only the latest five matched pairs per link where available lowered the nine-year CL forecast to $26.62m. Using three lowered it to $25.64m. Both remained above the observed total. We examined these windows after scoring and retained the original estimate.</p>
 <h2>Recommendation</h2>
-<p>Carry the 1997 comparison winner across the nine immature years as a historical benchmark. Reported CL was closer for Hastings in 1995 and 1996 (page six). Keep the choice open for future valuations. The backtest ends at age ten and cannot establish the adequacy of a booked liability.</p>
+<p>We chose paid CL as the benchmark using later payments. We could not have made that choice on this evidence in 1997. Reported CL was closer for Hastings in 1995 and 1996 (page six). Keep the choice open for future valuations. The backtest ends at age ten and cannot establish the adequacy of a booked liability.</p>
 <aside>Primary evaluation &nbsp; / &nbsp; PROTOCOL.md and baseline/summary.csv. Window sensitivity from diagnostics/stress.csv. Amounts are nominal, net of reinsurance, including allocated expenses. All tables use unrounded inputs.</aside>
 <footer><span>Aws Khalid &nbsp; / &nbsp; December 2026</span><span>Technical review &nbsp; / &nbsp; 01</span></footer></section><section><header><b>Motor reserving</b><span>Data and estimation</span></header>
 <h1>What was known at valuation?</h1>
@@ -105,8 +106,8 @@ footer{margin-top:14px;border-top:1px solid #acbdc1;padding-top:9px;border-botto
 <p>Summing the smaller counts measures how often high and low factors occur together. In 1995 all six usable links were high. In 1997 six of seven were low. The equal-probability binomial approximation gives an expected sum of 13.25 and standard deviation 1.98.</p>
 <p>This pattern raises a concern about common calendar influences across accident years. It cannot identify a change in settlement practice. Check recoveries, claims handling and mix against transaction records before adjusting factors.</p>
 <h2>Successive development ages</h2>
-<p>Ranking adjacent links over shared years and weighting each Spearman correlation by the number of pairs less one gives -0.186. It lies within approximate limits of ±0.370. Only two pairs support the last correlation. This test has limited power and cannot establish independence.</p>
-<aside>Exploratory diagnostics &nbsp; / &nbsp; comparison/calendar.csv and adjacent.csv. The two diagnostics examine different patterns. They do not test every Mack assumption.</aside>
+<p>The weighted Spearman statistic of -0.186 falls outside <a href="https://www.actuaries.org.uk/system/files/documents/pdf/crm2-D6.pdf#page=44">Mack’s central 50% range</a> (±0.127) but inside the 95% range (±0.370). The narrower screen flags about half of cases under zero correlation. Investigate the pattern, but the evidence is insufficient to reject zero correlation at the 5% level.</p>
+<aside>Exploratory diagnostics &nbsp; / &nbsp; comparison/calendar.csv and adjacent.csv. Mack, Claims Reserving Manual, D6, Appendix G. Weights equal shared pairs less one and sum to 28.</aside>
 <footer><span>Aws Khalid &nbsp; / &nbsp; December 2026</span><span>Technical review &nbsp; / &nbsp; 07</span></footer></section><section><header><b>Motor reserving</b><span>Uncertainty and model assumptions</span></header>
 <h1>How reliable was the range?</h1>
 <p>For all nine Hastings Mutual years, the Mack process and parameter standard errors were $1.97m and $1.52m. Combining their variances gives a prediction standard error of $2.49m. The $22.63m outcome was near the lower end of the approximate $22.30m to $32.04m range.</p>

@@ -171,7 +171,11 @@ rank_test <- function(C) {
 }
 corr <- rank_test(C)
 save(corr,"adjacent")
-print(c(T=weighted.mean(corr$Spearman,corr$Weight),Limit=qnorm(.975)/sqrt(sum(corr$Weight))))
+Tstat <- weighted.mean(corr$Spearman, corr$Weight)
+se <- 1/sqrt(sum(corr$Weight))
+limits <- c(Limit50=qnorm(.75), Limit95=qnorm(.975)) * se
+stopifnot(sum(corr$Weight)==28, abs(Tstat)>limits[1], abs(Tstat)<limits[2])
+print(c(T=Tstat, limits))
 # Exact toy triangle with constant links, plus no future input in any tested fit.
 toy <- matrix(c(2,4,8,3,6,NA,5,NA,NA),3,byrow=TRUE)
 stopifnot(all(links(toy)==c(4,2,1)),all(links(7*toy)==links(toy)),

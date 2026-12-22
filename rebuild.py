@@ -75,7 +75,7 @@ def main():
             root.mkdir()
             for name in ('.github','R','audit','comparison','monitor','panel','publications','reference','scripts','supplement','tests'):
                 shutil.copytree(ROOT/name,root/name,ignore=shutil.ignore_patterns('__pycache__','.DS_Store'))
-            for name in ('README.md','PROTOCOL.md','DATA.md','run.py','review.py','report.py'):
+            for name in ('LICENSE','README.md','PROTOCOL.md','DATA.md','run.py','review.py','report.py'):
                 shutil.copyfile(ROOT/name,root/name)
         if (ROOT/SOURCE).is_file():
             (root/SOURCE).parent.mkdir(exist_ok=True,parents=True)

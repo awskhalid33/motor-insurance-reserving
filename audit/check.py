@@ -1,4 +1,4 @@
-"""Independent arithmetic audit of the paid panel. Run from the repository root.
+"""Separate arithmetic audit of the paid panel. Run from the repository root.
 
 Run python3 audit/check.py after the panel and monitoring rebuilds.
 R decodes the pinned CAS square. Python reconstructs the paid factors,
@@ -248,7 +248,7 @@ def compare_influence(previous, rebuilt):
 
 
 def main():
-    require(sys.argv[1:] in ([],['--install']), 'Expected --install or no arguments')
+    require(len(sys.argv) == 1, 'Run python3 audit/check.py without arguments')
     root = Path.cwd()
     require((root/'runs/monitor/manifest.json').is_file(), 'Run from the project root after rebuilding monitoring')
     for p in ['audit','runs','runs/audit','audit/check.py','runs/audit/influence.csv']:
@@ -257,10 +257,6 @@ def main():
     panel, windows = rebuild(source())
     check_windows(windows)
     rows = check_panel(panel)
-    if '--install' in sys.argv:
-        target = Path('audit/check.py')
-        code = Path(__file__).read_bytes()
-        require(not target.exists() or target.read_bytes()==code, 'Preserved existing audit/check.py')
     out = RUN/'audit/influence.csv'
     with tempfile.TemporaryDirectory(dir=RUN) as td:
         temp = Path(td)/'influence.csv'
@@ -275,10 +271,6 @@ def main():
             out.parent.mkdir(exist_ok=True)
             with out.open('xb') as f:
                 f.write(temp.read_bytes())
-    if '--install' in sys.argv and not target.exists():
-        target.parent.mkdir(exist_ok=True)
-        with target.open('xb') as f:
-            f.write(code)
     for r in rows[:3]:
         print('{Basis}: CL wins {CLWins}/{N}, CL {CL_USDm:.3f}, BF {BF_USDm:.3f} USDm, reduction {ReductionPct:.2f}%'.format(**r))
     print('Audit passed.',out)

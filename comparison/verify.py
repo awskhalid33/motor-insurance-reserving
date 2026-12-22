@@ -159,5 +159,5 @@ balances = [float(r['CumulativeIncurred'])-float(r['CumulativePaid']) for r in d
 rec, = read(folder/'reconciliation.csv')
 compare(rec,Posted=posted,Diagonal=sum(balances),Mature=balances[0],
         Immature=sum(balances[1:]),Unallocated=posted-sum(balances))
-print('Independent checks passed:',count,'accident-year rows, 1930 scores, 30 summaries, 10 sensitivities and diagnostics.')
+print('Separate checks passed:',count,'accident-year rows, 1930 scores, 30 summaries, 10 sensitivities and diagnostics.')
 print('Excluded by premium:',', '.join(biggest),'| 58 retained in both cohorts.')

@@ -1,5 +1,6 @@
 """Compile the historical report from verified runs, using only the standard library."""
 import csv
+from statistics import NormalDist
 import hashlib
 import json
 import subprocess
@@ -50,6 +51,8 @@ def bars(rows, limit):
 is_committee = False
 pages = []
 def page(label, title, body, source):
+    if not pages:
+        body = '<p class="notice">Independent student study using public Schedule P data. Not affiliated with, commissioned by or reviewed by Hastings Mutual. The reserving committee is hypothetical.</p>' + body
     pages.append(f"""<section><header><b>{'Motor reserving' if not is_committee else 'Reserving committee'}</b><span>{label}</span></header>
 <h1>{title}</h1>{body}<aside>{source}</aside>
 <footer><span>Aws Khalid &nbsp; / &nbsp; December 2026</span><span>{'Technical review' if not is_committee else 'Committee paper'} &nbsp; / &nbsp; {len(pages)+1:02}</span></footer></section>""")
@@ -81,7 +84,7 @@ page('US private passenger auto liability and medical cover','How much remained 
 <h2>How much did the history matter?</h2>
 <p>Using only the latest five matched pairs per link where available lowered the nine-year CL forecast to $26.62m. Using three lowered it to $25.64m. Both remained above the observed total. We examined these windows after scoring and retained the original estimate.</p>
 <h2>Recommendation</h2>
-<p>Carry the 1997 comparison winner across the nine immature years as a historical benchmark. Reported CL was closer for Hastings in 1995 and 1996 (page six). Keep the choice open for future valuations. The backtest ends at age ten and cannot establish the adequacy of a booked liability.</p>
+<p>We chose paid CL as the benchmark using later payments. We could not have made that choice on this evidence in 1997. Reported CL was closer for Hastings in 1995 and 1996 (page six). Keep the choice open for future valuations. The backtest ends at age ten and cannot establish the adequacy of a booked liability.</p>
 """,'Primary evaluation &nbsp; / &nbsp; PROTOCOL.md and baseline/summary.csv. Window sensitivity from diagnostics/stress.csv. Amounts are nominal, net of reinsurance, including allocated expenses. All tables use unrounded inputs.')
 pattern = [r for r in read('baseline/pattern') if r['Book']=='Case' and r['Cutoff']=='1997']
 links = [[r['Age']+' to '+str(int(r['Age'])+1),r['Pairs'],f"{float(r['Link']):.5f}",f"{100*float(r['PaidFraction']):.2f}%"] for r in pattern]
@@ -185,6 +188,10 @@ zs = sum(int(r['Z']) for r in calendar)
 mu = sum(float(r['Expected']) for r in calendar)
 sd = sum(float(r['Variance']) for r in calendar)**0.5
 rho = sum(float(r['Spearman'])*float(r['Weight']) for r in adjacent)/sum(float(r['Weight']) for r in adjacent)
+weight = sum(int(r['Weight']) for r in adjacent)
+limit50, limit95 = [NormalDist().inv_cdf(p)/weight**0.5 for p in (.75,.975)]
+if weight != 28 or not limit50 < abs(rho) < limit95:
+    raise ValueError('Review the adjacent development commentary')
 page('Model diagnostics','Do the paid links move together?',f"""
 <div>Hastings Mutual’s calendar statistic was {zs}, below the approximate 95% reference interval of {mu-1.96*sd:.2f} to {mu+1.96*sd:.2f}. Treat the $2.49m Mack prediction standard error as conditional on assumptions that warrant review.</div>
 <h3>Hastings Mutual &nbsp; · &nbsp; Individual paid development factors by calendar year</h3>
@@ -194,8 +201,8 @@ page('Model diagnostics','Do the paid links move together?',f"""
 <p>Summing the smaller counts measures how often high and low factors occur together. In 1995 all six usable links were high. In 1997 six of seven were low. The equal-probability binomial approximation gives an expected sum of {mu:.2f} and standard deviation {sd:.2f}.</p>
 <p>This pattern raises a concern about common calendar influences across accident years. It cannot identify a change in settlement practice. Check recoveries, claims handling and mix against transaction records before adjusting factors.</p>
 <h2>Successive development ages</h2>
-<p>Ranking adjacent links over shared years and weighting each Spearman correlation by the number of pairs less one gives {rho:.3f}. It lies within approximate limits of ±0.370. Only two pairs support the last correlation. This test has limited power and cannot establish independence.</p>
-""",'Exploratory diagnostics &nbsp; / &nbsp; comparison/calendar.csv and adjacent.csv. The two diagnostics examine different patterns. They do not test every Mack assumption.')
+<p>The weighted Spearman statistic of {rho:.3f} falls outside <a href="https://www.actuaries.org.uk/system/files/documents/pdf/crm2-D6.pdf#page=44">Mack’s central 50% range</a> (±{limit50:.3f}) but inside the 95% range (±{limit95:.3f}). The narrower screen flags about half of cases under zero correlation. Investigate the pattern, but the evidence is insufficient to reject zero correlation at the 5% level.</p>
+""",'Exploratory diagnostics &nbsp; / &nbsp; comparison/calendar.csv and adjacent.csv. Mack, Claims Reserving Manual, D6, Appendix G. Weights equal shared pairs less one and sum to 28.')
 sim = [[r['Years']]+[money(r[k]) for k in ['Observed','Mean','SD','P025','P975']]+[r['PercentBelowObserved']+'%'] for r in read('diagnostics/simulation')]
 page('Uncertainty and model assumptions','How reliable was the range?',f"""
 <p>For all nine Hastings Mutual years, the Mack process and parameter standard errors were $1.97m and $1.52m. Combining their variances gives a prediction standard error of $2.49m. The $22.63m outcome was near the lower end of the approximate $22.30m to $32.04m range.</p>
@@ -247,7 +254,7 @@ is_committee = True
 pages = []
 page('US private passenger auto &nbsp; / &nbsp; Historical review','Hastings Mutual reserve review',f"""
 <div>Use $27.17m as the historical benchmark for further payments on accident years 1989–97 through development age ten. Defer any release until the posted balance and payments beyond age ten can be assessed.</div>
-<p>For the two youngest years, the original test favoured paid Chain Ladder (CL) over BF. Absolute errors totalled $4.16m and $9.07m respectively. Applying paid CL across all nine immature years gave $27.17m against $22.63m subsequently paid.</p>
+<p>We chose paid Chain Ladder (CL) using payments unknown at year-end 1997. Its absolute errors on the two youngest years totalled $4.16m against $9.07m for BF. Across nine years, actual payments totalled $22.63m.</p>
 <h3>Remaining payments for nine immature years &nbsp; · &nbsp; USD millions</h3>
 {bars([('Observed',22.632,blue)]+[(names[m],float(result(m)['HastingsForecast']),teal if m=='CL' else wine) for m in ('CL','ReportedCL','Cape','BF')],35)}
 <small>Selected methods. Original Bornhuetter-Ferguson (BF) uses a loss ratio of 89.28% from three older years. Cape Cod uses 76.32% from all ten years. The combined method, at $27.30m, applies the paid pattern to projected reported claims.</small>
@@ -263,7 +270,7 @@ page('Wider evidence and controls','Which method merits a wider trial?',f"""
 {table('Comparison|Insurers|Reported wins|Paid CL|Reported CL',list(tests())[:3])}
 <p>Reported claims include amounts still outstanding on open cases. At the observed endpoints these balances totalled $7.54m. A second approach combining reported estimates with paid development reduced error to $113.00m from $138.26m for paid CL. Check case reserving practices before transferring the result.</p>
 <h2>How much confidence should we place in the range?</h2>
-<p>The Hastings Mack prediction standard error was $2.49m. The calendar statistic of 8 fell outside the approximate 95% limits of 9.38–17.12. A common calendar influence could affect several accident years together.</p>
+<p>The Hastings Mack prediction standard error was $2.49m. The calendar statistic of 8 fell outside the approximate 95% limits of 9.38–17.12. Adjacent correlation ({rho:.3f}) fell outside Mack’s 50% range (±{limit50:.3f}) but inside the 95% range (±{limit95:.3f}). Review both assumptions before relying on the estimate.</p>
 {barsvg}
 <small>Matched sample of 58 insurers through age eight. From left to right the bars count outcomes below, inside and above the nominal range. Percentages show the share inside. The windows overlap.</small>
 <p>In the separate age-ten assessment, only 45 of 59 totals fell inside nominal 95% ranges. Twelve were below and two above. Four insurers lacked a supported standard error. Require a separate uncertainty review before relying on these ranges.</p>
@@ -280,6 +287,7 @@ h1,h2{font:normal 2.23em/1.08 Georgia,serif;margin:.58em 0 .36em}
 h2{font-size:1.52em}
 h3{border-top:2px solid #843349;padding-top:8px;font-size:1em;margin:1em 0 .36em}
 p{margin:.65em 0}
+.notice{font-size:.92em;color:#644055;font-weight:600}
 div{font:normal 1.18em/1.35 Georgia,serif;background:#eef6f4;border-left:4px solid #11685f;padding:11px 14px}
 table{border-collapse:collapse;width:100%;font-size:.94em}
 td,th{text-align:right;border-bottom:1px solid #c4ced1;padding:5px 3px}
@@ -287,7 +295,7 @@ td:first-child,th:first-child{text-align:left}
 svg{width:100%;display:block;height:auto;fill:#213544}
 small,aside{color:#4a606b;font-size:.86em;display:block;margin-top:7px}
 footer{margin-top:14px;border-top:1px solid #acbdc1;padding-top:9px;border-bottom:0}
-@media print{body{background:white;font-size:10.45pt;line-height:1.4}section{margin:0;padding:0}section+section{break-before:page}}
+@media print{body{background:white;font-size:10.45pt;line-height:1.4}section{margin:0;padding:0}section:first-child{line-height:1.32}section:first-child p{margin:.48em 0}section:first-child h2{margin-top:.4em}section+section{break-before:page}}
 """
 for file,content in [('technical',technical),('committee',pages)]:
     html = '<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Motor insurance reserving | '+file.title()+'</title><style>'+style+'</style><body>'+''.join(content)+'</body></html>\n'
