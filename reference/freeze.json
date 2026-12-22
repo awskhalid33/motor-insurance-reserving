@@ -1,0 +1,16 @@
+{
+  "PROTOCOL.md": "4866a01e7e054ff1912bdbd11abc24b582aae587d012d3d03b4e142657dd917c",
+  "R/forecast.R": "6703ea57a43c58e2fe95c177b5eead32dd3368cdec47c58c2a7f6b696fff32ac",
+  "R/input.R": "7a0200ed2824f34737c0536299849641208d153f081a08ec19934e33bf7ba811",
+  "R/score.R": "f8b4627f6aabffb10c9a9019ac088164caa177931f4b9c4a03491ad20eb16296",
+  "data/raw/ppauto.rda": "1a5ce233d0f587ae35bb596e31dfdb5f183b8705885f7b07dd06f74aa38eee45",
+  "run.py": "a8241a53fad8349b1347fd1be544f705f8e2662b197437fcb658fef448789b14",
+  "runs/baseline/diagnostics.csv": "214e2250a6b8954c18a4118e46b9b19416a69f5855411c7fe8ab5ef4e4678c2d",
+  "runs/baseline/forecast.csv": "1919002a8771aef8649a4261482b83ffaa5d40c2f775583cb1561c5287e5b643",
+  "runs/baseline/members.csv": "acb0a5634c91e01d20174fb09c67fe254e0ce2fbc178b61d58811b6e77ea8dc5",
+  "runs/baseline/pattern.csv": "8ed133f2e10bfa4a056eeb62d14d2885ec60d5dc7dabfe45b9925126143030be",
+  "runs/baseline/triangles.csv": "0c5849d63208903288beb6cf78d0722182fc6d70c3d42c5f512765d53b55b771",
+  "scripts/fit.R": "4b5cf2bd0e979fc4f49363992771677f20257f2a001030cb75e4c6dc9b4ffcc5",
+  "scripts/score.R": "7ade8e07a9106fce747c2cc8a76a27fe86905947c43b83f6b2341a3f88ae7c98",
+  "tests/test.R": "c945e1f4b4dba8c54620e181056f820b47469c027765fd714bc4d63bb4a7e639"
+}

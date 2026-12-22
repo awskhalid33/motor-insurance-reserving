@@ -1,0 +1,10 @@
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+.Renviron
+.env
+__pycache__/
+data/raw/
+runs/
+*.log
