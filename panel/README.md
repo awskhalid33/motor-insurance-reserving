@@ -1,0 +1,17 @@
+# Insurer comparisons and cash flow stresses
+
+Run `python3 panel/run.py` after the baseline score is available. The study reads the verified CAS file and baseline, writes only to runs/panel and checks the rebuild on repeat runs. Open runs/panel/review.html. The CSV data are in USD thousands. No additional packages are required.
+
+## Scope and denominators
+
+This is an exploratory extension of the scored 1997 comparison. The original case insurer and its peers are reused. Outcomes were already available when we designed the extension. These overlapping histories share calendar conditions. This is descriptive evidence, without a new independent holdout or inference across an industry.
+
+1. Select all single entities with positive net earned premium in each visible year. The primary case is one of the 64. Fit the original paid models separately for each entity with non-negative cumulative figures and positive matched sums. Keep signed increments and links below one. Show exclusions in eligibility.csv.
+2. Produce predictions.csv and ranges.csv before attaching subsequent observations. Use the oldest three accident years for each insurer's BF prior. Compare the next year's payments and payments through age ten. For each horizon compare the two youngest years and the nine immature years separately. In scores.csv the closer method minimises the sum of absolute accident-year errors within the insurer. Absolute differences under 0.0000001 source units are ties. Net errors are predicted less observed.
+3. In coverage.csv compare nine-year aggregate outcomes with CL plus or minus 1.959964 Mack standard errors. The normal approximation is an additional assumption. Mack supplies a prediction error, not a percentile distribution. Require strictly positive paid cells and a positive finite standard error. Retain the baseline's final variance extrapolation. The column Z is forecast minus observed divided by the standard error. A positive Z above 1.96 puts the outcome below the range.
+4. For an unadjusted scaled-Poisson sensitivity require non-negative increments, positive cumulative payments and positive column totals. No transfer of the Hastings timing adjustment. Use 10,000 independent scaled-Poisson pseudo-histories per candidate, then simulate conditional payments with the fixed Pearson dispersion. Use the aggregate annual outcome through age ten. Seed 19970000 plus entity code. If any pseudo-history has a zero denominator leave the whole insurer unscored in this simulation and flag it. This conservative computational rule makes participation seed-dependent. Compare both range approaches on the same available subset. Do not generalise to excluded insurers.
+5. For the case insurer only, calculate annual payments from the signed CL projection. Apply additional price escalation of 3% or 5% compounded from 1997 to each payment year above the historical baseline. Separately move 20% of payments after 1998 to 1998 at unchanged nominal value. These scenarios are illustrative. They have no assigned probabilities and do not include payments beyond age ten.
+
+## Interpretation
+
+The study separates ranking from uncertainty. An advantage on average does not establish reliable ranges. Common time effects, parameter instability, concentration, the normal approximation and the finite horizon merit scrutiny. A single calendar origin cannot isolate these effects. The scenarios describe nominal costs and cash needs. They do not estimate regulatory capital.
