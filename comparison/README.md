@@ -2,7 +2,7 @@
 
 This extension followed scoring. The historical protocol defined the original comparison. The protocol and results first appeared in the same commit. The saved checksums establish local consistency, without external pre-registration. These additional results cannot serve as a fresh test.
 
-Run `python3 comparison/run.py` at the repository root after the Stage 5 audit. Base R and standard Python suffice. The eight outputs stay in runs/comparison. A repeat compares numeric cells at absolute tolerance 1e-7 or relative tolerance 1e-10, and text exactly. Source amounts are USD thousands. Monetary columns in summary.csv and columns ending in USDm are USD millions. Wins compare absolute errors against paid CL within each insurer. Net means forecast less paid.
+Run `python3 comparison/run.py` at the repository root after running `python3 audit/check.py`. Base R and standard Python suffice. The eight outputs stay in runs/comparison. A repeat compares numeric cells at absolute tolerance 1e-7 or relative tolerance 1e-10, and text exactly. Source amounts are USD thousands. Monetary columns in summary.csv and columns ending in USDm are USD millions. Wins compare absolute errors against paid CL within each insurer. Net means forecast less paid.
 
 ## Decision record
 

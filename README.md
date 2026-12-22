@@ -1,45 +1,55 @@
 # Motor insurance reserving
 
-**Aws Khalid** · US private passenger auto liability · Historical research · December 2026
+**Aws Khalid** · US private passenger auto liability and medical cover · R and Python
 
-How well could an actuary have predicted the payments still to come on the least mature accident years?
+[Committee paper (2 pages)](publications/committee.pdf) · [Technical review (10 pages)](publications/technical.pdf) · [Study protocol](PROTOCOL.md) · [Data sources](DATA.md)
 
-At year-end 1997, paid Chain Ladder projected $23.03m for the two youngest years at Hastings Mutual through age ten. Bornhuetter-Ferguson projected $27.93m. The subsequent payments were $18.86m. Chain Ladder gave the closer estimate but overstated payments on both cohorts. This supports investigating settlement speed and the prior loss ratio before using either approach.
+## How much remained to be paid?
 
-[Valuation protocol](PROTOCOL.md) · [Source and checks](DATA.md) · [Reference results](reference/summary.csv) · [Research note](reference/review.html)
+At 31 December 1997, paid Chain Ladder projected **$27.17m** for Hastings Mutual across nine immature accident years through development age ten. Subsequent payments totalled **$22.63m**. The forecast exceeded payments by $4.54m.
 
-## Reproduce locally
+The original test compared paid Chain Ladder with Bornhuetter-Ferguson on the two youngest accident years. Their absolute errors totalled $4.16m and $9.07m respectively. Applying the closer method across all nine years gives the historical benchmark above. The study estimates no tail beyond age ten. The posted reserve exceeds incurred less paid on the full diagonal by $1.437m. Reconcile that gap before considering any release.
 
-Use Python 3.9 or later and R 4.2 or later with Rscript on PATH. No external Python or R packages are required. The first run downloads a verified 59 KB CAS data object. Keep the generated data and runs local. The installer already executes the following steps for the baseline.
+## Would the same method win again?
+
+The wider analysis followed scoring. At Hastings, reported development was closer in 1995 and 1996. Paid development was closer in 1997. The windows overlap and end at different ages.
+
+| Hastings valuation | End age | Paid CL | Reported CL proxy | Combined |
+|:---|---:|---:|---:|---:|
+| 1995 | 8 | $6.24m | $2.92m | $3.51m |
+| 1996 | 9 | $6.71m | $3.78m | $5.39m |
+| 1997 | 10 | $4.91m | $5.50m | $5.04m |
+
+Each entry sums absolute accident-year errors across immature years. The reported proxy treats projected reported claims as an estimate of end-age paid. The combined approach applies the paid development pattern to the reported estimate.
+
+Across **63 insurers** in 1997, reported CL reduced total absolute error by **25.64%** against paid CL, from $138.26m to $102.82m. It was closer for 46 insurers. The ranking survived removal of the five largest by premium. A prospective test should examine settlement timing and case reserving practices.
+
+Only 45 of 59 insurer totals fell within approximate 95% Mack ranges. Four insurers lacked supported standard errors. The Hastings calendar diagnostic also flagged possible dependence. Review these assumptions before relying on the $2.49m prediction standard error.
+
+## Explore the evidence
+
+| Question | Implementation and evidence |
+|:---|:---|
+| How were later payments masked? | [Inputs](R/input.R) · [Tests](tests/test.R) · [Protocol](PROTOCOL.md) |
+| How were the initial estimates scored? | [Forecasts](R/forecast.R) · [Scoring](R/score.R) · [Reference results](reference/summary.csv) |
+| How sensitive are estimates to payment timing? | [Diagnostics and 10,000 simulations](supplement/README.md) · [Cash flow scenarios](panel/README.md) |
+| Did the ranges hold across dates? | [Matched insurer analysis](monitor/README.md) |
+| How did the alternative methods perform? | [Reported claims, Cape Cod and reserve reconciliation](comparison/README.md) |
+| What was independently recalculated? | [Paid models](audit/check.py) · [Five methods and diagnostics](comparison/verify.py) |
+| Where are the printable reports? | [Publications and checksums](publications/README.md) |
+
+## Reproduce the study
+
+Use Python 3.9+ and R 4.2+ with Rscript available. No additional packages are needed. From the repository root run
 
 ```sh
-python3 run.py fit
-python3 run.py score
-python3 review.py
+python3 rebuild.py
 ```
 
-Run tests without any download using `python3 run.py test`. To repeat in a fresh directory, use `python3 run.py all --name replication` and `python3 review.py replication`. To recheck the original baseline, use `python3 run.py verify`. Existing runs are never replaced. For an offline run, place the pinned file at data/raw/ppauto.rda as described in DATA.md.
+The command works in a temporary copy, runs the tests, fits and scores the baseline, rebuilds all extensions and checks the publications. Existing results remain untouched. It uses the verified local CAS file if present or downloads the pinned file into the temporary copy. For offline use follow [DATA.md](DATA.md).
 
-## How to read the output
+Run `python3 rebuild.py --committed` to check a fresh local clone of HEAD. Uncommitted edits are excluded. GitHub Actions runs the working-copy check on a fresh checkout. The [workflow](.github/workflows/reserving.yml) uses read-only repository permissions.
 
-Open runs/baseline/review.html locally. The report describes this specific study. For a different portfolio or method, revise the interpretation and use a separate study version. All monetary CSV columns are in USD thousands.
+Five baseline CSVs are compared with the original reference using absolute tolerance 1e-7 or relative tolerance 1e-10 for numeric values. The audit keeps labels, membership counts and wins exact. Both HTML reports must reproduce byte for byte. The stored PDFs undergo checksum verification. PDF rendering depends on fonts and software versions.
 
-| File in the run | Contents |
-|---|---|
-| members.csv | Selected insurer and peer codes at each cut-off |
-| triangles.csv | Observed cells only. Missing cells are blank in economic terms and encoded as NA |
-| pattern.csv | Matched volumes, link ratios, pair counts and Mack variances |
-| diagnostics.csv | Prior, recoveries, entity counts and aggregate prediction errors |
-| forecast.csv | CL, BF and relative prior stresses. NextPaid is a payment forecast and Remaining is the finite-horizon outstanding estimate |
-| freeze.json | Local SHA-256 checksums recorded before scoring |
-| by_year.csv | Errors and observed payments for each immature accident year |
-| summary.csv | Signed and absolute results by portfolio, horizon and cohort |
-| scores.json | Hashes binding the two score tables to the forecast record |
-
-Next means the following calendar year. ToAge means through age 8, 9 or 10 for valuations in 1995, 1996 or 1997 respectively. Youngest2 means the two latest accident years. Only CL and BF enter the main comparison. BF_low and BF_high test the prior at 90% and 110% of baseline.
-
-## Controls and limits
-
-The build uses only base R and the Python standard library. The first reference run used R 4.5.0 on Linux. The 30 offline checks cover input integrity, premium reconciliation, known forecasts, ties, zeros and scoring. Three further checks erase future fields before refitting. The separate Python implementation checks forecasts, scores and aggregate Mack errors using an alternative recursion. Output rounding may vary by platform.
-
-Reference results come from the initial scored run. Their local checksum record does not certify an independently witnessed registration. Historical sensitivity windows overlap. The 1995 selection differs from 1996 and 1997. There is no tail beyond the stated age. Examine payment speed, prior stability and the negative payment before considering a bootstrap or a committee recommendation. No production, capital or regulatory use is implied.
+The original protocol and results share a commit. The forecast freeze establishes local integrity without independent pre-registration. The panel, diagnostics, simulations and alternative methods are retrospective. These historical results cannot determine a present-day booked reserve.

@@ -233,10 +233,24 @@ def check_panel(panel):
     return output
 
 
+def compare_influence(previous, rebuilt):
+    """Allow numeric round-off only in continuous fields of the influence table."""
+    with previous.open(encoding='utf8', newline='') as old, rebuilt.open(encoding='utf8', newline='') as new:
+        a, b = list(csv.reader(old)), list(csv.reader(new))
+    require(len(a)==len(b) and len(b)>1 and a[0]==b[0], 'Influence header or row count changed')
+    for i,(x,y) in enumerate(zip(a[1:],b[1:]),2):
+        require(len(x)==len(y)==len(b[0]) and x[:6]==y[:6], f'Influence labels or counts differ at row {i}')
+        for name,u,v in zip(b[0][6:],x[6:],y[6:]):
+            left,right = float(u),float(v)
+            require(math.isfinite(left) and math.isfinite(right) and
+                    math.isclose(left,right,abs_tol=1e-7,rel_tol=1e-10),
+                    f'Influence mismatch at row {i}, {name}. Existing file preserved.')
+
+
 def main():
     require(sys.argv[1:] in ([],['--install']), 'Expected --install or no arguments')
     root = Path.cwd()
-    require((root/'runs/monitor/manifest.json').is_file(), 'Run from the completed Stage 4 root')
+    require((root/'runs/monitor/manifest.json').is_file(), 'Run from the project root after rebuilding monitoring')
     for p in ['audit','runs','runs/audit','audit/check.py','runs/audit/influence.csv']:
         require(not Path(p).is_symlink(), 'Unexpected symlink '+p)
     verify()
@@ -255,8 +269,8 @@ def main():
             writer.writeheader()
             writer.writerows(rows)
         if out.exists():
-            require(out.read_bytes()==temp.read_bytes(), 'Previous audit differs. Preserved.')
-            print('Audit rebuild matched.')
+            compare_influence(out,temp)
+            print('Audit rebuild matched within tolerance.')
         else:
             out.parent.mkdir(exist_ok=True)
             with out.open('xb') as f:
